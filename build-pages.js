@@ -1,0 +1,21 @@
+'use strict';
+// Builds docs/ for GitHub Pages or any static host. The checks run in the browser; the agent card talks to a backend if one is configured.
+const fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+const { cfg } = require('./lib/domain');
+const ui = cfg.ui;
+const names = ['engine', 'agentkit', 'domain'];
+let bundle = 'const __mods={},__src={};\n';
+names.forEach(n => (bundle += '__src["' + n + '"]=function(module,require){' + rd('lib/' + n + '.js') + '\n};\n'));
+bundle += 'function __req(n){const k=n.replace(/^.*\\//,"").replace(/\\.js$/,"");if(k==="llm")return{makeClient:function(){throw new Error("no model in the browser")}};if(!__mods[k]){const m={exports:{}};__mods[k]=m;__src[k](m,__req)}return __mods[k].exports}\nconst __D=__req("domain");const CallKit=__D.E;const AgentKit=__D.A;';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const needs = ui.needs.map(n => '    <div><b>' + esc(n[0]) + '</b>' + esc(n[1]) + '</div>').join('\n');
+const uiJson = JSON.stringify(Object.assign({}, ui, { title: cfg.product })).replace(/</g, '\\u003c');
+let html = rd('public/index.template.html'); if (!html.includes('/*KIT*/')) throw new Error('marker missing');
+html = html.replace('/*KIT*/', () => bundle).replace('/*UI*/', () => uiJson);
+html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => { if (k === 'needs') return needs; if (k === 'title') return esc(cfg.product); if (k.startsWith('c_')) return ui[k]; if (!(k in ui)) throw new Error('missing ui key ' + k); return esc(ui[k]); });
+fs.mkdirSync(path.join(__dirname, 'docs/samples'), { recursive: true });
+fs.writeFileSync(path.join(__dirname, 'docs/index.html'), html); fs.writeFileSync(path.join(__dirname, 'docs/.nojekyll'), '');
+const cf = path.join(__dirname, 'docs/config.js'); if (!fs.existsSync(cf)) fs.writeFileSync(cf, '// Set apiBase to your deployed backend (Cloudflare Worker, Render, etc.) so this page can run the agent and load live data.\nwindow.APP_CONFIG = { apiBase: "" };\n');
+fs.copyFileSync(path.join(__dirname, 'samples/' + ui.sample), path.join(__dirname, 'docs/samples/' + ui.sample));
+console.log('built docs/ (' + Math.round(html.length / 1024) + ' KB)');
