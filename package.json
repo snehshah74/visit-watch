@@ -1,15 +1,3 @@
-{
-  "name": "visit-watch",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "test": "node test/run.js && node test/agent-test.js",
-    "samples": "node samples/generate.js",
-    "build": "node build-pages.js",
-    "start": "node server.js",
-    "digest": "node scripts/digest.js"
-  },
-  "engines": {
-    "node": ">=18"
-  }
-}
+{ "name": "latchel-desk", "version": "1.0.0", "private": true, "description": "Resident message triage desk: trade, urgency, vendor and dispatch text from a maintenance message, with an agent.",
+  "scripts": { "build": "node build-pages.js", "test": "node test/run.js && node test/agent.js", "start": "node build-pages.js && node server.js" },
+  "engines": { "node": ">=18" } }

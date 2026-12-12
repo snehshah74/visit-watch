@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triage desk</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;font-display:swap;src:url(fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+:root{--bg:#E9EEEB;--pane:#FFFFFF;--ink:#10231C;--mut:#5B6B64;--faint:#8C9A94;--line:#D3DCD7;--soft:#F3F6F4;--em:#C8321E;--emBg:#FBE9E5;--ur:#B87500;--urBg:#FCF1D8;--ro:#2F7A58;--roBg:#E3F1EA;--disp:"Bricolage Grotesque","Arial Narrow",sans-serif;--sans:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 28px;background:var(--ink);color:#EAF3EE}
+.bar h1{font:700 22px/1 var(--disp);margin:0;letter-spacing:.01em}
+.bar p{margin:0;font-size:14px;color:#A9C2B6}
+.bar .cnt{display:flex;gap:18px;font-size:14px}
+.bar .cnt b{font:700 20px/1 var(--disp);margin-right:5px}
+.bar .cnt .e b{color:#FF8C79}.bar .cnt .u b{color:#F5C257}.bar .cnt .r b{color:#7FD1A6}
+.err{display:none;margin:0;padding:10px 28px;background:var(--emBg);color:#6E1D10;font-size:15px}
+.app{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:calc(100vh - 54px);max-width:1500px;margin:0 auto}
+.inbox{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.paste{padding:16px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.paste label{display:block;font:600 15px var(--sans);margin-bottom:6px}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;resize:vertical;line-height:1.45}
+.paste textarea{min-height:68px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--ink);background:transparent;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--ink);color:#fff}.btn.pri{background:var(--ink);color:#fff}.btn.pri:hover{background:#25443a}.btn[disabled]{opacity:.55;cursor:default}
+.btn.sm{padding:5px 10px;font-size:14px}
+.list{overflow:auto;flex:1}
+.msg{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:5px solid transparent;background:#fff;padding:14px 18px 14px 15px;cursor:pointer}
+.msg:hover{background:var(--soft)}.msg.sel{background:#EAF2EE}
+.msg.Emergency{border-left-color:var(--em)}.msg.Urgent{border-left-color:#E5A200}.msg.Routine{border-left-color:var(--ro)}
+.msg .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}.msg .t span{font-weight:400;color:var(--faint);font-size:14px}
+.msg .p{color:var(--mut);font-size:15px;margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chip{display:inline-block;font:600 12.5px var(--sans);padding:2px 9px;border-radius:99px;margin-right:6px}
+.chip.Emergency{background:var(--em);color:#fff}.chip.Urgent{background:var(--urBg);color:#7A4E00}.chip.Routine{background:var(--roBg);color:#1E5A40}.chip.plain{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.ws{padding:28px 36px 60px;min-width:0}
+.empty{color:var(--mut);padding:60px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.head h2{font:700 30px/1.1 var(--disp);margin:0}
+.head .sub{color:var(--mut);margin:4px 0 0}
+.big{font:700 15px var(--disp);padding:6px 14px;border-radius:99px;letter-spacing:.02em}
+.big.Emergency{background:var(--em);color:#fff}.big.Urgent{background:#F5C257;color:#4A3000}.big.Routine{background:var(--roBg);color:#1E5A40}
+.alert{margin:18px 0 0;background:var(--em);color:#fff;border-radius:12px;padding:18px 22px}
+.alert b{display:block;font:700 13px var(--disp);letter-spacing:.06em;text-transform:none;opacity:.85;margin-bottom:4px}
+.alert p{margin:0;font:600 20px/1.35 var(--disp)}
+.bubble{margin:20px 0 0;background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:16px 20px;font-size:17px;max-width:46em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:22px 0 0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.fact{padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.fact dt{font-size:13px;color:var(--faint);margin:0}.fact dd{margin:2px 0 0;font:600 18px/1.3 var(--sans)}.fact dd small{display:block;font:400 14px var(--sans);color:var(--mut)}
+.note{margin:14px 0 0;padding:12px 16px;border-radius:10px;background:var(--urBg);color:#5C3B00;font-size:15.5px}
+.note.dup{background:#E4EEF7;color:#17405F}
+.flags{margin:14px 0 0}
+.compose{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0 0}
+.box h3{font:700 17px var(--disp);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.box textarea{min-height:230px;font-size:15.5px}
+.agent{margin-top:30px;padding-top:22px;border-top:2px solid var(--ink)}
+.agent h3{font:700 22px var(--disp);margin:0 0 2px}
+.agent .st{color:var(--mut);font-size:14.5px;margin:0 0 10px}
+.agent input[type=text],.agent input[type=password]{height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;min-width:0;flex:1 1 200px}
+.agentmsg{display:none;margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--emBg);color:#6E1D10;font-size:15px}
+#steps{list-style:none;margin:12px 0 0;padding:0;font-size:14.5px;color:var(--mut)}
+#steps li{padding:3px 0 3px 22px;position:relative}#steps li:before{content:"";position:absolute;left:4px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--ro)}
+.planout{margin-top:14px;display:none;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:15.5px}
+.planout b{font-weight:600}
+details.conn{margin-top:14px;font-size:14px;color:var(--mut)}details summary{cursor:pointer}
+.ft{margin:34px 0 0;color:var(--mut);font-size:14px;max-width:56em;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.inbox{border-right:0;border-bottom:1px solid var(--line)}.list{max-height:420px}.ws{padding:22px 18px 48px}.compose{grid-template-columns:1fr}.bar{padding:12px 18px;flex-direction:column;align-items:flex-start;gap:8px}.err{padding:10px 18px}.head h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><h1>Triage desk</h1><p>Resident messages, sorted by what cannot wait</p></div>
+  <div class="cnt" id="cnt"></div>
+</header>
+<p class="err" id="err"></p>
+<div class="app">
+  <aside class="inbox">
+    <div class="paste">
+      <label for="paste">Paste a resident message</label>
+      <textarea id="paste" placeholder="For example: My bathroom sink is leaking under the cabinet, unit 3C."></textarea>
+      <div class="row"><button class="btn pri sm" id="add">Triage it</button><button class="btn sm" id="reset">Back to sample inbox</button></div>
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main class="ws" id="ws"></main>
+</div>
+<script src="config.js"></script>
+<script>
+/*BUNDLE*/
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let acode='',data=JSON.parse(JSON.stringify(DOMAIN.SAMPLE)),inbox=data.inbox.slice(),results={},sel=null,api='',vendorsCsv='',uid=100;
+const ORDER={Emergency:0,Urgent:1,Routine:2};
+function tri(m){const r=results[m.id];return r?r.triage:(m._t=m._t||DOMAIN.triage(m.text,data))}
+function sorted(){return inbox.slice().sort((a,b)=>ORDER[tri(a).urgency]-ORDER[tri(b).urgency])}
+function render(){
+  const c={Emergency:0,Urgent:0,Routine:0};inbox.forEach(m=>c[tri(m).urgency]++);
+  $('cnt').innerHTML='<span class="e"><b>'+c.Emergency+'</b>emergency</span><span class="u"><b>'+c.Urgent+'</b>urgent</span><span class="r"><b>'+c.Routine+'</b>routine</span>';
+  if(!sel||!inbox.find(m=>m.id===sel))sel=(sorted()[0]||{}).id;
+  $('list').innerHTML=sorted().map(m=>{const t=tri(m);return '<button class="msg '+t.urgency+(m.id===sel?' sel':'')+'" data-id="'+m.id+'"><div class="t">'+esc(m.from)+(m.unit?' · '+esc(m.unit):'')+'<span>'+esc(m.time||'')+'</span></div><div class="p">'+esc(m.text)+'</div><span class="chip '+t.urgency+'">'+t.urgency+'</span><span class="chip plain">'+esc(t.label)+'</span></button>'}).join('');
+  document.querySelectorAll('.msg').forEach(b=>b.onclick=()=>{sel=b.dataset.id;render();if(innerWidth<1000)$('ws').scrollIntoView({behavior:'smooth'})});
+  work();
+}
+function work(){
+  const m=inbox.find(x=>x.id===sel);if(!m){$('ws').innerHTML='<p class="empty">No messages. Paste one on the left.</p>';return}
+  const R=results[m.id],t=tri(m),ve=t.vendor;
+  const dup=t.duplicate?'<div class="note dup"><b>Already open:</b> '+esc(t.duplicate.id)+', '+esc(t.duplicate.summary.toLowerCase())+' ('+esc(t.duplicate.status.toLowerCase())+', opened '+esc(t.duplicate.opened)+'). Add this message to it instead of creating a new request.</div>':'';
+  const hist=t.history.length?'<div class="note"><b>History:</b> '+t.history.length+' completed '+esc(t.label.toLowerCase())+' visit'+(t.history.length>1?'s':'')+' in this unit in 90 days ('+t.history.map(h=>esc(h.summary.toLowerCase())).join('; ')+'). Ask the vendor to find the cause.</div>':'';
+  $('ws').innerHTML=
+   '<div class="head"><div><h2>'+esc(m.from)+(m.unit?', unit '+esc(m.unit):'')+'</h2><p class="sub">'+esc(m.time||'Pasted just now')+'</p></div><span class="big '+t.urgency+'">'+t.urgency+(t.trade==='none'?'':' · '+esc(t.target))+'</span></div>'+
+   (t.safety?'<div class="alert"><b>Tell the resident now</b><p>'+esc(t.safety)+'</p></div>':'')+
+   '<div class="bubble">'+esc(m.text)+'</div>'+
+   '<dl class="facts"><div class="fact"><dt>Trade</dt><dd>'+esc(t.label)+(t.secondary&&t.secondary!==t.trade?'<small>also '+esc(DOMAIN.LABEL[t.secondary].toLowerCase())+'</small>':'')+'</dd></div>'+
+   '<div class="fact"><dt>Vendor</dt><dd>'+(ve?esc(ve.name)+'<small>about '+ve.resp+' h to respond, '+ve.ontime+'% on time</small>':(t.trade==='none'?'None needed':t.safetyKind==='gas'?'Hold until gas is cleared':'No vendor covers this'))+'</dd></div>'+
+   '<div class="fact"><dt>Access</dt><dd>'+esc(t.access.line)+'</dd></div></dl>'+
+   (t.flags.length?'<div class="flags">'+t.flags.map(f=>'<span class="chip plain">'+esc(f)+'</span>').join('')+'</div>':'')+dup+hist+
+   (R&&R.triage.why?'<div class="note" style="background:var(--roBg);color:#17493A"><b>Agent:</b> '+esc(R.triage.why)+'</div>':'')+
+   (t.trade==='none'&&!t.safetyKind?'':'')+
+   '<div class="compose"><div class="box"><h3>Send to vendor <button class="btn sm" data-copy="vt">Copy</button></h3><textarea id="vt">'+esc(t.dispatchText||'Nothing to send. '+(t.safetyKind==='gas'?'Do not dispatch until the gas utility clears the unit.':'This is not a maintenance request.'))+'</textarea></div>'+
+   '<div class="box"><h3>Reply to resident <button class="btn sm" data-copy="rt">Copy</button></h3><textarea id="rt">'+esc(t.residentReply)+'</textarea></div></div>'+
+   '<section class="agent"><h3>Check it with the agent</h3><p class="st" id="amode"></p>'+
+   '<div class="row"><input type="text" id="q" placeholder="Optional question, for example: is this really an emergency?" aria-label="Question"></div>'+
+   '<div class="row"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="plan">Check with agent</button><button class="btn" id="live" style="display:none">Load latest messages</button></div>'+
+   '<div class="agentmsg" id="amsg"></div><ul id="steps"></ul><div class="planout" id="planout"></div>'+
+   '<details class="conn"><summary>Connect an agent backend, or use your own vendor list</summary><div class="row"><input type="text" id="apiurl" placeholder="https://your-backend.example" aria-label="Backend address" style="flex:1 1 220px;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px"><button class="btn" id="conbtn">Connect</button></div>'+
+   '<div class="row"><label class="btn sm" for="vfile">Upload vendor roster (CSV)</label><input type="file" id="vfile" accept=".csv,.tsv,.txt" hidden><span style="font-size:13px">Columns: vendor, trades, emergency, response_hours, on_time_percent</span></div></details></section>'+
+   '<p class="ft">The sample roster, open requests and history are invented. Triage is rule-based first and checked by the agent when a backend is connected. The agent can raise urgency but never lower an emergency, and the dispatch text and resident reply are written from the fields, not by the model. Dispatch happens outside this page; nothing is sent.</p>';
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($(b.dataset.copy).value);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)});
+  $('plan').onclick=runAgent;$('conbtn').onclick=connect;$('live').onclick=loadLive;$('vfile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(setVendors)};
+  if(api)$('apiurl').value=api;$('code').value=acode;$('code').oninput=e=>{acode=e.target.value};ping();
+  if(R&&R.trace){$('steps').innerHTML=R.trace.map(s=>'<li>'+esc(s.note)+'</li>').join('');if(R.triage.answer||R.answer)showAnswer(R.answer)}
+}
+function showAnswer(a){if(!a)return;const p=$('planout');p.innerHTML='<b>Answer:</b> '+esc(a);p.style.display='block'}
+function setVendors(csv){const v=DOMAIN.parseVendors(csv);if(v.error){showErr(v.error);return}hideErr();vendorsCsv=csv;data.vendors=v.vendors;inbox.forEach(m=>delete m._t);results={};render()}
+function showErr(e){const x=$('err');x.textContent=e;x.style.display='block'}function hideErr(){$('err').style.display='none'}
+$('add').onclick=()=>{const t=$('paste').value.trim();if(!t){showErr('Paste a resident message first.');return}hideErr();const id='P'+(uid++);inbox.unshift({id,from:'Pasted message',unit:'',time:'just now',text:t});sel=id;$('paste').value='';render()};
+$('reset').onclick=()=>{data=JSON.parse(JSON.stringify(DOMAIN.SAMPLE));vendorsCsv='';inbox=data.inbox.slice();results={};sel=null;hideErr();render()};
+function setApi(u){api=String(u||'').replace(/\/$/,'');if($('apiurl'))$('apiurl').value=api;ping()}
+async function ping(){const a=$('amode');if(!a)return;
+  if(!api){a.textContent='Rule-based triage in your browser. Connect a backend and an AI agent checks each message with tools.';$('code').style.display='none';$('live').style.display='none';return}
+  try{const j=await(await fetch(api+'/api/agent')).json();$('code').style.display=j.needsCode?'':'none';$('live').style.display=j.feed?'':'none';a.textContent=j.enabled?'AI agent on ('+j.provider+', '+j.model+'). It checks open requests, history and vendors before it answers.':'Backend connected, but no model key is set there. You get the rule-based triage.'}
+  catch(e){a.textContent='Could not reach that backend. Using rule-based triage in your browser.';api=''}}
+async function runAgent(){
+  const m=inbox.find(x=>x.id===sel);if(!m)return;const msg=$('amsg');msg.style.display='none';$('steps').innerHTML='';$('planout').style.display='none';
+  if(!api){const b=DOMAIN.triage(m.text,data);results[m.id]={triage:b,trace:[],answer:''};render();return}
+  $('plan').disabled=true;$('plan').textContent='Checking…';
+  try{const r=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:m.text,question:$('q').value,code:$('code').value,vendorsCsv})}),j=await r.json();
+    if(!r.ok){msg.textContent=j.error||'Something went wrong.';msg.style.display='block'}
+    else{results[m.id]={triage:j.plan.triage,trace:j.trace||[],answer:j.plan.answer||''};const note=j.error?j.error+' Showing rule-based triage.':'';render();if(note){const x=$('amsg');x.textContent=note;x.style.display='block'}}
+  }catch(e){msg.textContent='Could not reach the backend.';msg.style.display='block'}
+  const p=$('plan');if(p){p.disabled=false;p.textContent='Check with agent'}
+}
+function connect(){const u=$('apiurl').value.trim();if(!/^https?:\/\//.test(u))return;try{localStorage.setItem('ld_api',u)}catch(e){}setApi(u)}
+async function loadLive(){const msg=$('amsg');msg.style.display='none';try{const r=await fetch(api+'/api/feed',{headers:{'x-access-code':$('code').value}}),j=await r.json();if(!r.ok){msg.textContent=j.error;msg.style.display='block';return}
+  const L=j.csv.split(/\r?\n/).filter(l=>l.trim()).slice(1).map((l,i)=>{const p=l.split(',');return{id:'L'+i,from:(p[0]||'').trim(),unit:(p[1]||'').trim(),time:(p[2]||'').trim(),text:p.slice(3).join(',').trim().replace(/^"|"$/g,'')}}).filter(m=>m.text);
+  if(!L.length){msg.textContent='The live file has no messages. Columns: from, unit, time, message.';msg.style.display='block';return}inbox=L;results={};sel=null;render()}catch(e){msg.textContent='Could not reach the backend.';msg.style.display='block'}}
+(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('ld_api',q)}else if(!u)u=localStorage.getItem('ld_api')||''}catch(e){}api=u.replace(/\/$/,'');render()})();
+</script>
+</body>
+</html>
