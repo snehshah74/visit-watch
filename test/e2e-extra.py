@@ -1,4 +1,4 @@
-# Latchel-specific browser checks. Runs inside the generic cross-origin test.
+# Tool-specific browser checks. Runs inside the generic cross-origin test.
 pg.goto(f'http://127.0.0.1:{B}/'); pg.wait_for_timeout(500)
 chk('2' in pg.inner_text('#cnt'), 'inbox counts shown: ' + pg.inner_text('#cnt').replace('\n', ' '))
 chk('Tell the resident now' in pg.inner_text('#ws'), 'top message is the emergency with a safety banner')

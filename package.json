@@ -1,3 +1,3 @@
-{ "name": "latchel-desk", "version": "1.0.0", "private": true, "description": "Resident message triage desk: trade, urgency, vendor and dispatch text from a maintenance message, with an agent.",
+{ "name": "triage-desk", "version": "1.0.0", "private": true, "description": "Resident message triage desk: trade, urgency, vendor and dispatch text from a maintenance message, with an agent.",
   "scripts": { "build": "node build-pages.js", "test": "node test/run.js && node test/agent.js", "start": "node build-pages.js && node server.js" },
   "engines": { "node": ">=18" } }

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: latchel-desk
+    name: triage-desk
     runtime: node
     plan: free
     buildCommand: npm run build

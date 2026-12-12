@@ -1,6 +1,6 @@
-# Try it: Triage desk (Latchel)
+# Try it: Triage desk
 
-Live page: https://latchel-visit-watch.snehshah74.workers.dev
+Live page: the address of your deployed Worker
 
 Demo file: vendors-demo.csv + resident-messages.txt
 
