@@ -414,7 +414,7 @@ function connect(){const u=$('apiurl').value.trim();if(!/^https?:\/\//.test(u))r
 async function loadLive(){const msg=$('amsg');msg.style.display='none';try{const r=await fetch(api+'/api/feed',{headers:{'x-access-code':$('code').value}}),j=await r.json();if(!r.ok){msg.textContent=j.error;msg.style.display='block';return}
   const L=j.csv.split(/\r?\n/).filter(l=>l.trim()).slice(1).map((l,i)=>{const p=l.split(',');return{id:'L'+i,from:(p[0]||'').trim(),unit:(p[1]||'').trim(),time:(p[2]||'').trim(),text:p.slice(3).join(',').trim().replace(/^"|"$/g,'')}}).filter(m=>m.text);
   if(!L.length){msg.textContent='The live file has no messages. Columns: from, unit, time, message.';msg.style.display='block';return}inbox=L;results={};sel=null;render()}catch(e){msg.textContent='Could not reach the backend.';msg.style.display='block'}}
-(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('ld_api',q)}else if(!u)u=localStorage.getItem('ld_api')||''}catch(e){}api=u.replace(/\/$/,'');render()})();
+(function init(){let u=(window.APP_CONFIG&&window.APP_CONFIG.apiBase)||'';try{const q=new URLSearchParams(location.search).get('api');if(q){u=q;localStorage.setItem('ld_api',q)}else if(!u)u=localStorage.getItem('ld_api')||''}catch(e){}api=u.replace(/\/$/,'');if(!api){fetch(location.origin+'/api/agent').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&typeof j.enabled==='boolean')setApi(location.origin)}).catch(function(){})}render()})();
 </script>
 </body>
 </html>
