@@ -1,0 +1,6 @@
+vendor,trades,emergency,response_hours,on_time_percent
+Pipeline Plumbing,plumbing,yes,2,94
+Spark Electric,electrical,yes,3,91
+Evergreen Heating,hvac,yes,2,88
+AllFix Handyman,"general, appliance",no,24,79
+Bluewater Drains,plumbing,no,24,83
